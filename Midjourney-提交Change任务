@@ -1,0 +1,288 @@
+POST https://n.lconai.com/mj/submit/imagine
+###UPSCALE、VARIATION、REROLL
+###请求参数
+Authorization
+###Header 参数
+from typing import Optional, Any, TypeVar, Type, cast
+
+
+T = TypeVar("T")
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def from_none(x: Any) -> Any:
+    assert x is None
+    return x
+
+
+def from_union(fs, x):
+    for f in fs:
+        try:
+            return f(x)
+        except:
+            pass
+    assert False
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+class ApifoxModel:
+    authorization: str
+    content_type: Optional[str]
+
+    def __init__(self, authorization: str, content_type: Optional[str]) -> None:
+        self.authorization = authorization
+        self.content_type = content_type
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ApifoxModel':
+        assert isinstance(obj, dict)
+        authorization = from_str(obj.get("Authorization"))
+        content_type = from_union([from_str, from_none], obj.get("Content-Type"))
+        return ApifoxModel(authorization, content_type)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["Authorization"] = from_str(self.authorization)
+        if self.content_type is not None:
+            result["Content-Type"] = from_union([from_str, from_none], self.content_type)
+        return result
+
+
+def apifox_model_from_dict(s: Any) -> ApifoxModel:
+    return ApifoxModel.from_dict(s)
+
+
+def apifox_model_to_dict(x: ApifoxModel) -> Any:
+    return to_class(ApifoxModel, x)
+###Body 参数
+from typing import Optional, Any, TypeVar, Type, cast
+
+
+T = TypeVar("T")
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def from_int(x: Any) -> int:
+    assert isinstance(x, int) and not isinstance(x, bool)
+    return x
+
+
+def from_none(x: Any) -> Any:
+    assert x is None
+    return x
+
+
+def from_union(fs, x):
+    for f in fs:
+        try:
+            return f(x)
+        except:
+            pass
+    assert False
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+class ApifoxModel:
+    """UPSCALE(放大); VARIATION(变换); REROLL(重新生成)  枚举值: UPSCALE VARIATION REROLL示例值: UPSCALE"""
+    action: str
+    """<int32>，序号(1~4), action为UPSCALE,VARIATION时必传  >= 1 <= 4 示例值: 1"""
+    index: Optional[int]
+    """回调地址, 为空时使用全局notifyHook"""
+    notify_hook: Optional[str]
+    """自定义参数"""
+    state: Optional[str]
+    """任务ID，示例值: 1320098173412546"""
+    task_id: str
+
+    def __init__(self, action: str, index: Optional[int], notify_hook: Optional[str], state: Optional[str], task_id: str) -> None:
+        self.action = action
+        self.index = index
+        self.notify_hook = notify_hook
+        self.state = state
+        self.task_id = task_id
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ApifoxModel':
+        assert isinstance(obj, dict)
+        action = from_str(obj.get("action"))
+        index = from_union([from_int, from_none], obj.get("index"))
+        notify_hook = from_union([from_str, from_none], obj.get("notifyHook"))
+        state = from_union([from_str, from_none], obj.get("state"))
+        task_id = from_str(obj.get("taskId"))
+        return ApifoxModel(action, index, notify_hook, state, task_id)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["action"] = from_str(self.action)
+        if self.index is not None:
+            result["index"] = from_union([from_int, from_none], self.index)
+        if self.notify_hook is not None:
+            result["notifyHook"] = from_union([from_str, from_none], self.notify_hook)
+        if self.state is not None:
+            result["state"] = from_union([from_str, from_none], self.state)
+        result["taskId"] = from_str(self.task_id)
+        return result
+
+
+def apifox_model_from_dict(s: Any) -> ApifoxModel:
+    return ApifoxModel.from_dict(s)
+
+
+def apifox_model_to_dict(x: ApifoxModel) -> Any:
+    return to_class(ApifoxModel, x)
+###Body 参数示例
+{
+    "action": "UPSCALE",
+    "index": 1,
+    "notifyHook": "string",
+    "state": "string",
+    "taskId": "1320098173412546"
+}
+###请求示例代码
+###http.client
+import http.client
+import json
+
+conn = http.client.HTTPSConnection("n.lconai.com")
+payload = json.dumps({
+   "action": "UPSCALE",
+   "index": 1,
+   "notifyHook": "string",
+   "state": "string",
+   "taskId": "1320098173412546"
+})
+headers = {
+   'Authorization': '{{Authorization}}',
+   'Content-Type': 'application/json'
+}
+conn.request("POST", "/mj/submit/change", payload, headers)
+res = conn.getresponse()
+data = res.read()
+print(data.decode("utf-8"))
+###Request示例
+import requests
+import json
+
+url = "https://n.lconai.com/mj/submit/change"
+
+payload = json.dumps({
+   "action": "UPSCALE",
+   "index": 1,
+   "notifyHook": "string",
+   "state": "string",
+   "taskId": "1320098173412546"
+})
+headers = {
+   'Authorization': '{{Authorization}}',
+   'Content-Type': 'application/json'
+}
+
+response = requests.request("POST", url, headers=headers, data=payload)
+
+print(response.text)
+###返回响应
+from typing import Dict, Any, Optional, TypeVar, Callable, Type, cast
+
+
+T = TypeVar("T")
+
+
+def from_int(x: Any) -> int:
+    assert isinstance(x, int) and not isinstance(x, bool)
+    return x
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def from_dict(f: Callable[[Any], T], x: Any) -> Dict[str, T]:
+    assert isinstance(x, dict)
+    return { k: f(v) for (k, v) in x.items() }
+
+
+def from_none(x: Any) -> Any:
+    assert x is None
+    return x
+
+
+def from_union(fs, x):
+    for f in fs:
+        try:
+            return f(x)
+        except:
+            pass
+    assert False
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+class ApifoxModel:
+    """<int32>，状态码: 1(提交成功), 21(已存在), 22(排队中), other(错误)  示例值: 1"""
+    code: int
+    """描述，示例值: 提交成功"""
+    description: str
+    """{0}  扩展字段"""
+    properties: Optional[Dict[str, Any]]
+    """任务ID，示例值: 1320098173412546"""
+    result: Optional[int]
+
+    def __init__(self, code: int, description: str, properties: Optional[Dict[str, Any]], result: Optional[int]) -> None:
+        self.code = code
+        self.description = description
+        self.properties = properties
+        self.result = result
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ApifoxModel':
+        assert isinstance(obj, dict)
+        code = from_int(obj.get("code"))
+        description = from_str(obj.get("description"))
+        properties = from_union([lambda x: from_dict(lambda x: x, x), from_none], obj.get("properties"))
+        result = from_union([from_int, from_none], obj.get("result"))
+        return ApifoxModel(code, description, properties, result)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["code"] = from_int(self.code)
+        result["description"] = from_str(self.description)
+        if self.properties is not None:
+            result["properties"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.properties)
+        if self.result is not None:
+            result["result"] = from_union([from_int, from_none], self.result)
+        return result
+
+
+def apifox_model_from_dict(s: Any) -> ApifoxModel:
+    return ApifoxModel.from_dict(s)
+
+
+def apifox_model_to_dict(x: ApifoxModel) -> Any:
+    return to_class(ApifoxModel, x)
+###返回响应示例
+{
+    "code": 1,
+    "description": "提交成功",
+    "properties": {},
+    "result": 1320098173412546
+}

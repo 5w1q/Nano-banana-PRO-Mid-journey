@@ -1,0 +1,143 @@
+# 图生图
+
+## OpenAPI Specification
+
+```yaml
+openapi: 3.0.1
+info:
+  title: ''
+  description: ''
+  version: 1.0.0
+paths:
+  /v1/images/edits:
+    post:
+      summary: 图生图
+      deprecated: false
+      description: |
+        在给定原始图像和提示的情况下创建编辑或扩展图像。
+      tags:
+        - 图片生成/GPT-Image
+      parameters:
+        - name: Authorization
+          in: header
+          description: ''
+          required: true
+          example: '{{Authorization}}'
+          schema:
+            type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                prompt:
+                  description: 所需图像的文本描述。最大长度为 1000 个字符，具体的以对应模型说明或者tokens限制为准。
+                  example: 合并两张图
+                  type: string
+                image:
+                  format: binary
+                  type: string
+                  description: 要编辑的图像。必须是有效的 PNG 文件，小于 4MB，具体的以对应模型说明为准。
+                  example: >-
+                    file:///Users/xiangsx/Downloads/assets_task_01jqx6n1rde45tkxn5g99eq3b2_src_0
+                    (1).png
+                'n':
+                  description: 要生成的图像数。必须介于 1 和 10 之间。
+                  example: '1'
+                  type: string
+                size:
+                  type: string
+                  enum:
+                    - 1024x1024
+                    - 1536x1024
+                    - 1024x1536
+                    - 2048x2048
+                    - 2160x2160
+                    - 2048x1152
+                    - 3840x2160
+                    - 2160x3840
+                  x-apifox-enum:
+                    - value: 1024x1024
+                      name: ''
+                      description: ''
+                    - value: 1536x1024
+                      name: ''
+                      description: ''
+                    - value: 1024x1536
+                      name: ''
+                      description: ''
+                    - value: 2048x2048
+                      name: ''
+                      description: 仅gpt-image-2-pro
+                    - value: 2160x2160
+                      name: ''
+                      description: 仅gpt-image-2-pro
+                    - value: 2048x1152
+                      name: ''
+                      description: 仅gpt-image-2-pro
+                    - value: 3840x2160
+                      name: ''
+                      description: 仅gpt-image-2-pro
+                    - value: 2160x3840
+                      name: ''
+                      description: 仅gpt-image-2-pro
+                  default: gpt-image-2
+                  description: 生成图片的尺寸（示例为主流尺寸，其他尺寸请自行测试）。
+                  example: 2160x2160
+                response_format:
+                  description: 生成的图像返回的格式。必须是`url`或`b64_json`，有些是强制性。
+                  example: url
+                  type: string
+                model:
+                  type: string
+                  enum:
+                    - gpt-image-2
+                    - gpt-image-2-pro
+                  x-apifox-enum:
+                    - value: gpt-image-2
+                      name: ''
+                      description: ''
+                    - value: gpt-image-2-pro
+                      name: ''
+                      description: ''
+                  description: 模型名称（GPT-Image-2-Lite 常用 gpt-image-2；GPT-Image-2-Max 常用 gpt-image-2-pro）
+                  example: gpt-image-2
+                mask:
+                  description: >-
+                    一张附加图片，其完全透明区域（例如，alpha 值为零）指示应编辑 image
+                    位置。如果提供了多张图片，则遮罩将应用于第一张图片。必须是有效的 PNG 文件，小于 4MB，且尺寸与 image
+                    相同。
+                  example: ''
+                  type: string
+              required:
+                - prompt
+                - image
+                - size
+            examples: {}
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+                x-apifox-orders: []
+          headers: {}
+          x-apifox-name: 成功
+      security: []
+      x-apifox-folder: 图片生成/GPT-Image
+      x-apifox-status: released
+      x-run-in-apifox: https://app.apifox.com/web/project/7641932/apis/api-399018203-run
+components:
+  schemas: {}
+  securitySchemes: {}
+servers:
+  - url: https://n.lconai.com
+    description: 主站环境
+  - url: https://v.lconai.com
+    description: 分站环境
+security: []
+
+```

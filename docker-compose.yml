@@ -1,0 +1,125 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: genimg
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d genimg"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio123456
+    ports:
+      # 避免与主机已占用的 9000/9001 冲突；容器内仍为 9000/9001
+      - "19000:9000"
+      - "19001:9001"
+    volumes:
+      - miniodata:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      sleep 3;
+      mc alias set local http://minio:9000 minio minio123456;
+      mc mb -p local/genimg || true;
+      mc anonymous set download local/genimg || true;
+      exit 0;
+      "
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    # 宿主机访问 API 用 8001；容器内仍为 8000，frontend/nginx 的 proxy 保持 api:8000 即可
+    # 使用 backend/.env（勿用 .env.example，否则默认 mock → 512 深蓝占位图）
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://app:app@postgres:5432/genimg
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      S3_ENDPOINT_URL: http://minio:9000
+      # 强制读写对象走容器内 MinIO（勿依赖 .env 里的 S3_ENDPOINT，避免误指宿主机:19000 读超时）
+      GENIMG_S3_IO_ENDPOINT: http://minio:9000
+      # S3_PRESIGN_ENDPOINT_URL 勿在此写死，请在 backend/.env 配置（本机 127.0.0.1:19000 或局域网 http://宿主机IP:19000）
+      S3_ACCESS_KEY: minio
+      S3_SECRET_KEY: minio123456
+      S3_BUCKET: genimg
+      JWT_SECRET: change-me-in-production-use-long-random
+    ports:
+      - "8001:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      minio-init:
+        condition: service_completed_successfully
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: celery -A app.workers.celery_app worker --loglevel=INFO --concurrency=8
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://app:app@postgres:5432/genimg
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      S3_ENDPOINT_URL: http://minio:9000
+      GENIMG_S3_IO_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: minio
+      S3_SECRET_KEY: minio123456
+      S3_BUCKET: genimg
+      JWT_SECRET: change-me-in-production-use-long-random
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      minio-init:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5175:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  miniodata:

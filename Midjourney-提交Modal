@@ -1,0 +1,167 @@
+# 提交Modal
+
+## OpenAPI Specification
+
+```yaml
+openapi: 3.0.1
+info:
+  title: ''
+  description: ''
+  version: 1.0.0
+paths:
+  /mj/submit/modal:
+    post:
+      summary: 提交Modal
+      deprecated: false
+      description: 提交局部重绘、ZOOM
+      tags:
+        - Midjourney
+      parameters:
+        - name: Content-Type
+          in: header
+          description: ''
+          example: application/json
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          description: ''
+          required: true
+          example: '{{Authorization}}'
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                maskBase64:
+                  type: string
+                  description: 局部重绘的蒙版base64
+                  title: 局部重绘的蒙版base64
+                prompt:
+                  type: string
+                  title: 提示词
+                  description: 提示词
+                taskId:
+                  type: string
+                  title: 任务ID
+                  description: '任务ID。局部重绘在 Vary(Region) 后，Lcon 多线路需与 /submit/action code=21 返回的子任务 id（fetch 为 MODAL）一致。示例(14001934816969359)'
+              required:
+                - maskBase64
+                - prompt
+                - taskId
+              title: modalDTO
+              description: Modal提交参数
+              x-apifox-orders:
+                - maskBase64
+                - prompt
+                - taskId
+            example:
+              maskBase64: ''
+              prompt: ''
+              taskId: '14001934816969359'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    title: 状态码
+                    description: '状态码: 1(提交成功), 22(排队中), other(错误)'
+                  description:
+                    type: string
+                    title: 描述
+                    description: 描述
+                  properties:
+                    type: object
+                    properties: {}
+                    title: 扩展字段
+                    description: 扩展字段
+                    x-apifox-orders: []
+                  result:
+                    type: integer
+                    title: 任务ID
+                    description: 任务ID
+                required:
+                  - code
+                  - description
+                title: 提交结果
+                x-apifox-orders:
+                  - code
+                  - description
+                  - properties
+                  - result
+              example:
+                code: 1
+                description: 提交成功
+                properties: {}
+                result: 1320098173412546
+          headers: {}
+          x-apifox-name: ''
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+                x-apifox-orders: []
+          headers: {}
+          x-apifox-name: ''
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+                x-apifox-orders: []
+          headers: {}
+          x-apifox-name: ''
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+                x-apifox-orders: []
+          headers: {}
+          x-apifox-name: ''
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+                x-apifox-orders: []
+          headers: {}
+          x-apifox-name: ''
+      security: []
+      x-apifox-folder: Midjourney
+      x-apifox-status: released
+      x-run-in-apifox: https://app.apifox.com/web/project/7641932/apis/api-399071691-run
+components:
+  schemas: {}
+  securitySchemes: {}
+servers:
+  - url: https://n.lconai.com
+    description: 主站环境
+  - url: https://v.lconai.com
+    description: 分站环境
+security: []
+
+```
+
+## 与「扩图 / ZOOM」在实现上的注意点
+
+OpenAPI 里对 `taskId` 的说明写「**局部重绘**在 Vary(Region) 后需与 code=21 子任务 / MODAL 一致」；在仅调用 ``POST /mj/submit/modal``、**未先**用 ``POST /mj/submit/action`` 在 Discord 侧触发对应能力时，常得到 HTTP 400 ``code:4`` / ``upstream_error``（**请求体**即使只有几十字符也可能如此）。本仓库在 **扩图**（``mj_modal_intent=zoom``）时，在发 modal 之前会先对任务 fetch 中解析到的 **Zoom Out / 扩图** 类 ``customId`` 调 ``/mj/submit/action`` 做与「先 Vary(Region)」同类的**前置**；子任务 id 的选用与 ``mj_modal_zoom_use_action_result_task_id`` 等配置一致。若仍失败，请带响应头 **X-Api-Request-Id** 问 Lcon。
+
+在 **已用** ``/mj/submit/action`` 触发 Outpaint/Zoom 且子任务状态已为 ``SUBMITTED`` / ``IN_PROGRESS`` 等、且 fetch 的 ``action`` 为 ZOOM/Outpaint 时，**不必**再 ``POST /mj/submit/modal``；本仓库扩图在 ``mj_zoom_skip_modal_when_subtask_running`` 等配置下会跳过该次请求，直接轮询子任务，避免无意义的 **400、code:4、创建任务记录失败**。

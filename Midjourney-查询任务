@@ -1,0 +1,236 @@
+POST https://n.lconai.com/mj/submit/imagine
+###请求参数
+Authorization
+###Path 参数
+from typing import Any, TypeVar, Type, cast
+
+
+T = TypeVar("T")
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+class ApifoxModel:
+    id: str
+
+    def __init__(self, id: str) -> None:
+        self.id = id
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ApifoxModel':
+        assert isinstance(obj, dict)
+        id = from_str(obj.get("id"))
+        return ApifoxModel(id)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["id"] = from_str(self.id)
+        return result
+
+
+def apifox_model_from_dict(s: Any) -> ApifoxModel:
+    return ApifoxModel.from_dict(s)
+
+
+def apifox_model_to_dict(x: ApifoxModel) -> Any:
+    return to_class(ApifoxModel, x)
+###请求示例代码
+###http.client
+import http.client
+import json
+
+conn = http.client.HTTPSConnection("n.lconai.com")
+payload = ''
+headers = {
+   'Authorization': '{{Authorization}}',
+   'Content-Type': 'application/json'
+}
+conn.request("GET", "/mj/task//fetch", payload, headers)
+res = conn.getresponse()
+data = res.read()
+print(data.decode("utf-8"))
+###Request示例
+import requests
+import json
+
+url = "https://n.lconai.com/mj/task//fetch"
+
+payload={}
+headers = {
+   'Authorization': '{{Authorization}}',
+   'Content-Type': 'application/json'
+}
+
+response = requests.request("GET", url, headers=headers, data=payload)
+
+print(response.text)
+###返回响应
+from typing import Optional, Dict, Any, TypeVar, Callable, Type, cast
+
+
+T = TypeVar("T")
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def from_none(x: Any) -> Any:
+    assert x is None
+    return x
+
+
+def from_union(fs, x):
+    for f in fs:
+        try:
+            return f(x)
+        except:
+            pass
+    assert False
+
+
+def from_int(x: Any) -> int:
+    assert isinstance(x, int) and not isinstance(x, bool)
+    return x
+
+
+def from_dict(f: Callable[[Any], T], x: Any) -> Dict[str, T]:
+    assert isinstance(x, dict)
+    return { k: f(v) for (k, v) in x.items() }
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+class ApifoxModel:
+    """任务类型"""
+    action: Optional[str]
+    """任务描述"""
+    description: Optional[str]
+    """失败原因"""
+    fail_reason: Optional[str]
+    """结束时间"""
+    finish_time: Optional[int]
+    """ID"""
+    id: Optional[str]
+    """图片url"""
+    image_url: Optional[str]
+    """任务进度"""
+    progress: Optional[str]
+    """提示词"""
+    prompt: Optional[str]
+    """提示词-英文"""
+    prompt_en: Optional[str]
+    """{0}"""
+    properties: Optional[Dict[str, Any]]
+    """<int64> 开始执行时间"""
+    start_time: Optional[int]
+    """自定义参数"""
+    state: Optional[str]
+    """任务状态，枚举值: NOT_START SUBMITTED IN_PROGRESS FAILURE SUCCESS"""
+    status: Optional[str]
+    """<int64> 提交时间"""
+    submit_time: Optional[int]
+
+    def __init__(self, action: Optional[str], description: Optional[str], fail_reason: Optional[str], finish_time: Optional[int], id: Optional[str], image_url: Optional[str], progress: Optional[str], prompt: Optional[str], prompt_en: Optional[str], properties: Optional[Dict[str, Any]], start_time: Optional[int], state: Optional[str], status: Optional[str], submit_time: Optional[int]) -> None:
+        self.action = action
+        self.description = description
+        self.fail_reason = fail_reason
+        self.finish_time = finish_time
+        self.id = id
+        self.image_url = image_url
+        self.progress = progress
+        self.prompt = prompt
+        self.prompt_en = prompt_en
+        self.properties = properties
+        self.start_time = start_time
+        self.state = state
+        self.status = status
+        self.submit_time = submit_time
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ApifoxModel':
+        assert isinstance(obj, dict)
+        action = from_union([from_str, from_none], obj.get("action"))
+        description = from_union([from_str, from_none], obj.get("description"))
+        fail_reason = from_union([from_str, from_none], obj.get("failReason"))
+        finish_time = from_union([from_int, from_none], obj.get("finishTime"))
+        id = from_union([from_str, from_none], obj.get("id"))
+        image_url = from_union([from_str, from_none], obj.get("imageUrl"))
+        progress = from_union([from_str, from_none], obj.get("progress"))
+        prompt = from_union([from_str, from_none], obj.get("prompt"))
+        prompt_en = from_union([from_str, from_none], obj.get("promptEn"))
+        properties = from_union([lambda x: from_dict(lambda x: x, x), from_none], obj.get("properties"))
+        start_time = from_union([from_int, from_none], obj.get("startTime"))
+        state = from_union([from_str, from_none], obj.get("state"))
+        status = from_union([from_str, from_none], obj.get("status"))
+        submit_time = from_union([from_int, from_none], obj.get("submitTime"))
+        return ApifoxModel(action, description, fail_reason, finish_time, id, image_url, progress, prompt, prompt_en, properties, start_time, state, status, submit_time)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        if self.action is not None:
+            result["action"] = from_union([from_str, from_none], self.action)
+        if self.description is not None:
+            result["description"] = from_union([from_str, from_none], self.description)
+        if self.fail_reason is not None:
+            result["failReason"] = from_union([from_str, from_none], self.fail_reason)
+        if self.finish_time is not None:
+            result["finishTime"] = from_union([from_int, from_none], self.finish_time)
+        if self.id is not None:
+            result["id"] = from_union([from_str, from_none], self.id)
+        if self.image_url is not None:
+            result["imageUrl"] = from_union([from_str, from_none], self.image_url)
+        if self.progress is not None:
+            result["progress"] = from_union([from_str, from_none], self.progress)
+        if self.prompt is not None:
+            result["prompt"] = from_union([from_str, from_none], self.prompt)
+        if self.prompt_en is not None:
+            result["promptEn"] = from_union([from_str, from_none], self.prompt_en)
+        if self.properties is not None:
+            result["properties"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.properties)
+        if self.start_time is not None:
+            result["startTime"] = from_union([from_int, from_none], self.start_time)
+        if self.state is not None:
+            result["state"] = from_union([from_str, from_none], self.state)
+        if self.status is not None:
+            result["status"] = from_union([from_str, from_none], self.status)
+        if self.submit_time is not None:
+            result["submitTime"] = from_union([from_int, from_none], self.submit_time)
+        return result
+
+
+def apifox_model_from_dict(s: Any) -> ApifoxModel:
+    return ApifoxModel.from_dict(s)
+
+
+def apifox_model_to_dict(x: ApifoxModel) -> Any:
+    return to_class(ApifoxModel, x)
+  ###返回响应示例
+  {
+    "action": "IMAGINE",
+    "description": "string",
+    "failReason": "string",
+    "finishTime": 0,
+    "id": "string",
+    "imageUrl": "string",
+    "progress": "string",
+    "prompt": "string",
+    "promptEn": "string",
+    "properties": {},
+    "startTime": 0,
+    "state": "string",
+    "status": "NOT_START",
+    "submitTime": 0
+}

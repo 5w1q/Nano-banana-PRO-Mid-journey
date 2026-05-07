@@ -1,0 +1,299 @@
+POST https://n.lconai.com/mj/submit/imagine
+###文生图，文图生图（本工作室 Midjourney 模式名「垫图」：上传 base64Array；可与 Blend 文档一致使用 data:image/jpeg;base64,... 每项；提示词可含图片 URL 与垫图同发）
+###请求参数
+Authorization
+###Header 参数
+from typing import Optional, Any, TypeVar, Type, cast
+
+
+T = TypeVar("T")
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def from_none(x: Any) -> Any:
+    assert x is None
+    return x
+
+
+def from_union(fs, x):
+    for f in fs:
+        try:
+            return f(x)
+        except:
+            pass
+    assert False
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+class ApifoxModel:
+    authorization: str
+    content_type: Optional[str]
+
+    def __init__(self, authorization: str, content_type: Optional[str]) -> None:
+        self.authorization = authorization
+        self.content_type = content_type
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ApifoxModel':
+        assert isinstance(obj, dict)
+        authorization = from_str(obj.get("Authorization"))
+        content_type = from_union([from_str, from_none], obj.get("Content-Type"))
+        return ApifoxModel(authorization, content_type)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["Authorization"] = from_str(self.authorization)
+        if self.content_type is not None:
+            result["Content-Type"] = from_union([from_str, from_none], self.content_type)
+        return result
+
+
+def apifox_model_from_dict(s: Any) -> ApifoxModel:
+    return ApifoxModel.from_dict(s)
+
+
+def apifox_model_to_dict(x: ApifoxModel) -> Any:
+    return to_class(ApifoxModel, x)
+###Body 参数
+from typing import List, Optional, Any, TypeVar, Callable, Type, cast
+
+
+T = TypeVar("T")
+
+
+def from_list(f: Callable[[Any], T], x: Any) -> List[T]:
+    assert isinstance(x, list)
+    return [f(y) for y in x]
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def from_none(x: Any) -> Any:
+    assert x is None
+    return x
+
+
+def from_union(fs, x):
+    for f in fs:
+        try:
+            return f(x)
+        except:
+            pass
+    assert False
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+class ImagineDTO:
+    """imagineDTO，imagineDTO"""
+    """垫图，垫图base64数组(可以在上面的prompt里面 使用图片url+prompt的形式达到图文生图的效果)"""
+    base64_array: Optional[List[str]]
+    """bot类型，bot类型，mj(默认)或niji,可用值:MID_JOURNEY,NIJI_JOURNEY,示例值(MID_JOURNEY)"""
+    bot_type: Optional[str]
+    """回调地址，接口暴露信息 暂时关闭"""
+    notify_hook: Optional[str]
+    """提示词，提示词,示例值(Cat),本系统为了适配新功能 无翻译功能"""
+    prompt: str
+    """自定义参数，自定义参数"""
+    state: Optional[str]
+
+    def __init__(self, base64_array: Optional[List[str]], bot_type: Optional[str], notify_hook: Optional[str], prompt: str, state: Optional[str]) -> None:
+        self.base64_array = base64_array
+        self.bot_type = bot_type
+        self.notify_hook = notify_hook
+        self.prompt = prompt
+        self.state = state
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ImagineDTO':
+        assert isinstance(obj, dict)
+        base64_array = from_union([lambda x: from_list(from_str, x), from_none], obj.get("base64Array"))
+        bot_type = from_union([from_str, from_none], obj.get("botType"))
+        notify_hook = from_union([from_str, from_none], obj.get("notifyHook"))
+        prompt = from_str(obj.get("prompt"))
+        state = from_union([from_str, from_none], obj.get("state"))
+        return ImagineDTO(base64_array, bot_type, notify_hook, prompt, state)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        if self.base64_array is not None:
+            result["base64Array"] = from_union([lambda x: from_list(from_str, x), from_none], self.base64_array)
+        if self.bot_type is not None:
+            result["botType"] = from_union([from_str, from_none], self.bot_type)
+        if self.notify_hook is not None:
+            result["notifyHook"] = from_union([from_str, from_none], self.notify_hook)
+        result["prompt"] = from_str(self.prompt)
+        if self.state is not None:
+            result["state"] = from_union([from_str, from_none], self.state)
+        return result
+
+
+def imagine_dto_from_dict(s: Any) -> ImagineDTO:
+    return ImagineDTO.from_dict(s)
+
+
+def imagine_dto_to_dict(x: ImagineDTO) -> Any:
+    return to_class(ImagineDTO, x)
+###Body 参数示例
+{
+    "botType": "MID_JOURNEY",
+    "prompt": "Cat",
+    "base64Array": [],
+    "accountFilter": {
+        "channelId": "",
+        "instanceId": "",
+        "modes": [],
+        "remark": "",
+        "remix": true,
+        "remixAutoConsidered": true
+    },
+    "notifyHook": "",
+    "state": ""
+}
+###请求示例
+###http.client
+import http.client
+import json
+
+conn = http.client.HTTPSConnection("n.lconai.com")
+payload = json.dumps({
+   "botType": "MID_JOURNEY",
+   "prompt": "Cat",
+   "base64Array": [],
+   "accountFilter": {
+      "channelId": "",
+      "instanceId": "",
+      "modes": [],
+      "remark": "",
+      "remix": True,
+      "remixAutoConsidered": True
+   },
+   "notifyHook": "",
+   "state": ""
+})
+headers = {
+   'Authorization': '{{Authorization}}',
+   'Content-Type': 'application/json'
+}
+conn.request("POST", "/mj/submit/imagine", payload, headers)
+res = conn.getresponse()
+data = res.read()
+print(data.decode("utf-8"))
+###Request示例
+import requests
+import json
+
+url = "https://n.lconai.com/mj/submit/imagine"
+
+payload = json.dumps({
+   "botType": "MID_JOURNEY",
+   "prompt": "Cat",
+   "base64Array": [],
+   "accountFilter": {
+      "channelId": "",
+      "instanceId": "",
+      "modes": [],
+      "remark": "",
+      "remix": True,
+      "remixAutoConsidered": True
+   },
+   "notifyHook": "",
+   "state": ""
+})
+headers = {
+   'Authorization': '{{Authorization}}',
+   'Content-Type': 'application/json'
+}
+
+response = requests.request("POST", url, headers=headers, data=payload)
+
+print(response.text)
+###响应示例
+from typing import Dict, Any, TypeVar, Callable, Type, cast
+
+
+T = TypeVar("T")
+
+
+def from_int(x: Any) -> int:
+    assert isinstance(x, int) and not isinstance(x, bool)
+    return x
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def from_dict(f: Callable[[Any], T], x: Any) -> Dict[str, T]:
+    assert isinstance(x, dict)
+    return { k: f(v) for (k, v) in x.items() }
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+class 提交结果:
+    """提交结果，提交结果"""
+    """状态码，状态码: 1(提交成功), 22(排队中), other(错误)"""
+    code: int
+    """描述，描述"""
+    description: str
+    """扩展字段，扩展字段"""
+    properties: Dict[str, Any]
+    """任务ID，任务ID"""
+    result: int
+
+    def __init__(self, code: int, description: str, properties: Dict[str, Any], result: int) -> None:
+        self.code = code
+        self.description = description
+        self.properties = properties
+        self.result = result
+
+    @staticmethod
+    def from_dict(obj: Any) -> '提交结果':
+        assert isinstance(obj, dict)
+        code = from_int(obj.get("code"))
+        description = from_str(obj.get("description"))
+        properties = from_dict(lambda x: x, obj.get("properties"))
+        result = from_int(obj.get("result"))
+        return 提交结果(code, description, properties, result)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["code"] = from_int(self.code)
+        result["description"] = from_str(self.description)
+        result["properties"] = from_dict(lambda x: x, self.properties)
+        result["result"] = from_int(self.result)
+        return result
+
+
+def 提交结果__from_dict(s: Any) -> 提交结果:
+    return 提交结果.from_dict(s)
+
+
+def 提交结果__to_dict(x: 提交结果) -> Any:
+    return to_class(提交结果, x)
+###返回响应示例
+{
+    "code": 1,
+    "description": "提交成功",
+    "properties": {},
+    "result": 1320098173412546
+}

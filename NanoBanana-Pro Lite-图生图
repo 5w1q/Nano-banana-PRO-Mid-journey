@@ -1,0 +1,405 @@
+POST https://n.lconai.com/v1beta/models/{model}:generateContent
+格式：models/{model}，例如 models/gemini-3.1-flash-image-preview
+###请求参数
+###Path 参数
+from typing import Any, TypeVar, Type, cast
+
+
+T = TypeVar("T")
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+class ApifoxModel:
+    model: str
+
+    def __init__(self, model: str) -> None:
+        self.model = model
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ApifoxModel':
+        assert isinstance(obj, dict)
+        model = from_str(obj.get("model"))
+        return ApifoxModel(model)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["model"] = from_str(self.model)
+        return result
+
+
+def apifox_model_from_dict(s: Any) -> ApifoxModel:
+    return ApifoxModel.from_dict(s)
+
+
+def apifox_model_to_dict(x: ApifoxModel) -> Any:
+    return to_class(ApifoxModel, x)
+###Header 参数
+from typing import Optional, Any, TypeVar, Type, cast
+
+
+T = TypeVar("T")
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def from_none(x: Any) -> Any:
+    assert x is None
+    return x
+
+
+def from_union(fs, x):
+    for f in fs:
+        try:
+            return f(x)
+        except:
+            pass
+    assert False
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+class ApifoxModel:
+    authorization: str
+    content_type: Optional[str]
+
+    def __init__(self, authorization: str, content_type: Optional[str]) -> None:
+        self.authorization = authorization
+        self.content_type = content_type
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ApifoxModel':
+        assert isinstance(obj, dict)
+        authorization = from_str(obj.get("Authorization"))
+        content_type = from_union([from_str, from_none], obj.get("Content-Type"))
+        return ApifoxModel(authorization, content_type)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["Authorization"] = from_str(self.authorization)
+        if self.content_type is not None:
+            result["Content-Type"] = from_union([from_str, from_none], self.content_type)
+        return result
+
+
+def apifox_model_from_dict(s: Any) -> ApifoxModel:
+    return ApifoxModel.from_dict(s)
+
+
+def apifox_model_to_dict(x: ApifoxModel) -> Any:
+    return to_class(ApifoxModel, x)
+###Body 参数
+from typing import Any, Optional, List, TypeVar, Type, cast, Callable
+
+
+T = TypeVar("T")
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def from_none(x: Any) -> Any:
+    assert x is None
+    return x
+
+
+def from_union(fs, x):
+    for f in fs:
+        try:
+            return f(x)
+        except:
+            pass
+    assert False
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+def from_list(f: Callable[[Any], T], x: Any) -> List[T]:
+    assert isinstance(x, list)
+    return [f(y) for y in x]
+
+
+class InlineData:
+    """内联数据，Base64编码的媒体数据"""
+    """数据，Base64编码的数据字符串"""
+    data: str
+    """MIME类型，数据的MIME类型，例如 image/jpeg"""
+    mime_type: str
+
+    def __init__(self, data: str, mime_type: str) -> None:
+        self.data = data
+        self.mime_type = mime_type
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'InlineData':
+        assert isinstance(obj, dict)
+        data = from_str(obj.get("data"))
+        mime_type = from_str(obj.get("mime_type"))
+        return InlineData(data, mime_type)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["data"] = from_str(self.data)
+        result["mime_type"] = from_str(self.mime_type)
+        return result
+
+
+class 部分对象:
+    """部分对象，具体的内容片段"""
+    """内联数据，Base64编码的媒体数据"""
+    inline_data: Optional[InlineData]
+    """文本内容，消息中的文本字符串"""
+    text: Optional[str]
+
+    def __init__(self, inline_data: Optional[InlineData], text: Optional[str]) -> None:
+        self.inline_data = inline_data
+        self.text = text
+
+    @staticmethod
+    def from_dict(obj: Any) -> '部分对象':
+        assert isinstance(obj, dict)
+        inline_data = from_union([InlineData.from_dict, from_none], obj.get("inline_data"))
+        text = from_union([from_str, from_none], obj.get("text"))
+        return 部分对象(inline_data, text)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        if self.inline_data is not None:
+            result["inline_data"] = from_union([lambda x: to_class(InlineData, x), from_none], self.inline_data)
+        if self.text is not None:
+            result["text"] = from_union([from_str, from_none], self.text)
+        return result
+
+
+class 内容项:
+    """内容项，单条消息内容对象"""
+    """消息部分，构成消息的片段列表（文本或内联数据）"""
+    parts: Optional[List[部分对象]]
+
+    def __init__(self, parts: Optional[List[部分对象]]) -> None:
+        self.parts = parts
+
+    @staticmethod
+    def from_dict(obj: Any) -> '内容项':
+        assert isinstance(obj, dict)
+        parts = from_union([lambda x: from_list(部分对象.from_dict, x), from_none], obj.get("parts"))
+        return 内容项(parts)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        if self.parts is not None:
+            result["parts"] = from_union([lambda x: from_list(lambda x: to_class(部分对象, x), x), from_none], self.parts)
+        return result
+
+
+class ImageConfig:
+    """图片配置，生成图片的配置参数"""
+    """宽高比，生成图片的宽高比，如 1:1 或 16:9"""
+    aspect_ratio: str
+    """图片尺寸，生成图片的尺寸规格，如 2K、4K 等"""
+    image_size: str
+
+    def __init__(self, aspect_ratio: str, image_size: str) -> None:
+        self.aspect_ratio = aspect_ratio
+        self.image_size = image_size
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ImageConfig':
+        assert isinstance(obj, dict)
+        aspect_ratio = from_str(obj.get("aspectRatio"))
+        image_size = from_str(obj.get("imageSize"))
+        return ImageConfig(aspect_ratio, image_size)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["aspectRatio"] = from_str(self.aspect_ratio)
+        result["imageSize"] = from_str(self.image_size)
+        return result
+
+
+class GenerationConfig:
+    """生成配置，模型生成行为的配置参数"""
+    """图片配置，生成图片的配置参数"""
+    image_config: ImageConfig
+
+    def __init__(self, image_config: ImageConfig) -> None:
+        self.image_config = image_config
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'GenerationConfig':
+        assert isinstance(obj, dict)
+        image_config = ImageConfig.from_dict(obj.get("imageConfig"))
+        return GenerationConfig(image_config)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["imageConfig"] = to_class(ImageConfig, self.image_config)
+        return result
+
+
+class 请求对象:
+    """请求对象，包含内容和生成配置的请求根对象"""
+    """内容列表，包含消息内容的列表"""
+    contents: List[内容项]
+    """生成配置，模型生成行为的配置参数"""
+    generation_config: GenerationConfig
+
+    def __init__(self, contents: List[内容项], generation_config: GenerationConfig) -> None:
+        self.contents = contents
+        self.generation_config = generation_config
+
+    @staticmethod
+    def from_dict(obj: Any) -> '请求对象':
+        assert isinstance(obj, dict)
+        contents = from_list(内容项.from_dict, obj.get("contents"))
+        generation_config = GenerationConfig.from_dict(obj.get("generationConfig"))
+        return 请求对象(contents, generation_config)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["contents"] = from_list(lambda x: to_class(内容项, x), self.contents)
+        result["generationConfig"] = to_class(GenerationConfig, self.generation_config)
+        return result
+
+
+def 请求对象__from_dict(s: Any) -> 请求对象:
+    return 请求对象.from_dict(s)
+
+
+def 请求对象__to_dict(x: 请求对象) -> Any:
+    return to_class(请求对象, x)
+###Body 参数示例
+{
+  "contents": [
+    {
+      "parts": [
+        {
+          "text": "'Create a picture of my cat eating a nanobanana in a fancy restaurant under the Gemini constellation'"
+        },
+        {
+          "inline_data": {
+            "mime_type": "image/jpeg",
+            "data": "$IMG_BASE64"
+          }
+        }
+      ]
+    }
+  ],
+  "generationConfig": {
+    "imageConfig": {
+      "aspectRatio": "16:9",
+      "imageSize": "2K"
+    }
+  }
+}
+###请求示例代码
+###http.client
+import http.client
+import json
+
+conn = http.client.HTTPSConnection("n.lconai.com")
+payload = json.dumps({
+   "contents": [
+      {
+         "parts": [
+            {
+               "text": "'Create a picture of my cat eating a nanobanana in a fancy restaurant under the Gemini constellation'"
+            },
+            {
+               "inline_data": {
+                  "mime_type": "image/jpeg",
+                  "data": "$IMG_BASE64"
+               }
+            }
+         ]
+      }
+   ],
+   "generationConfig": {
+      "imageConfig": {
+         "aspectRatio": "16:9",
+         "imageSize": "2K"
+      }
+   }
+})
+headers = {
+   'Authorization': '{{Authorization}}',
+   'Content-Type': 'application/json'
+}
+conn.request("POST", "/v1beta/models/gemini-3.1-flash-image-preview:generateContent", payload, headers)
+res = conn.getresponse()
+data = res.read()
+print(data.decode("utf-8"))
+###Requests
+import requests
+import json
+
+url = "https://n.lconai.com/v1beta/models/gemini-3.1-flash-image-preview:generateContent"
+
+payload = json.dumps({
+   "contents": [
+      {
+         "parts": [
+            {
+               "text": "'Create a picture of my cat eating a nanobanana in a fancy restaurant under the Gemini constellation'"
+            },
+            {
+               "inline_data": {
+                  "mime_type": "image/jpeg",
+                  "data": "$IMG_BASE64"
+               }
+            }
+         ]
+      }
+   ],
+   "generationConfig": {
+      "imageConfig": {
+         "aspectRatio": "16:9",
+         "imageSize": "2K"
+      }
+   }
+})
+headers = {
+   'Authorization': '{{Authorization}}',
+   'Content-Type': 'application/json'
+}
+
+response = requests.request("POST", url, headers=headers, data=payload)
+
+print(response.text)
+###返回响应
+from typing import Dict, Any, TypeVar, Callable
+
+
+T = TypeVar("T")
+
+
+def from_dict(f: Callable[[Any], T], x: Any) -> Dict[str, T]:
+    assert isinstance(x, dict)
+    return { k: f(v) for (k, v) in x.items() }
+
+
+def apifox_model_from_dict(s: Any) -> Dict[str, Any]:
+    return from_dict(lambda x: x, s)
+
+
+def apifox_model_to_dict(x: Dict[str, Any]) -> Any:
+    return from_dict(lambda x: x, x)

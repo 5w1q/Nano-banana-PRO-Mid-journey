@@ -1,0 +1,173 @@
+POST https://n.lconai.com/mj/submit/imagine
+###请求参数
+Authorization
+###Path 参数
+from typing import Any, TypeVar, Type, cast
+
+
+T = TypeVar("T")
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+class ApifoxModel:
+    """任务ID"""
+    id: str
+
+    def __init__(self, id: str) -> None:
+        self.id = id
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ApifoxModel':
+        assert isinstance(obj, dict)
+        id = from_str(obj.get("id"))
+        return ApifoxModel(id)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["id"] = from_str(self.id)
+        return result
+
+
+def apifox_model_from_dict(s: Any) -> ApifoxModel:
+    return ApifoxModel.from_dict(s)
+
+
+def apifox_model_to_dict(x: ApifoxModel) -> Any:
+    return to_class(ApifoxModel, x)
+###Header 参数
+from typing import Any, TypeVar, Type, cast
+
+
+T = TypeVar("T")
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+class ApifoxModel:
+    authorization: str
+
+    def __init__(self, authorization: str) -> None:
+        self.authorization = authorization
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ApifoxModel':
+        assert isinstance(obj, dict)
+        authorization = from_str(obj.get("Authorization"))
+        return ApifoxModel(authorization)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["Authorization"] = from_str(self.authorization)
+        return result
+
+
+def apifox_model_from_dict(s: Any) -> ApifoxModel:
+    return ApifoxModel.from_dict(s)
+
+
+def apifox_model_to_dict(x: ApifoxModel) -> Any:
+    return to_class(ApifoxModel, x)
+###请求示例代码
+###http.client
+import http.client
+
+conn = http.client.HTTPSConnection("n.lconai.com")
+payload = ''
+headers = {
+   'Authorization': '{{Authorization}}'
+}
+conn.request("GET", "/mj/task//image-seed", payload, headers)
+res = conn.getresponse()
+data = res.read()
+print(data.decode("utf-8"))
+###Request示例
+import requests
+
+url = "https://n.lconai.com/mj/task//image-seed"
+
+payload={}
+headers = {
+   'Authorization': '{{Authorization}}'
+}
+
+response = requests.request("GET", url, headers=headers, data=payload)
+
+print(response.text)
+###返回响应
+from typing import Any, TypeVar, Type, cast
+
+
+T = TypeVar("T")
+
+
+def from_int(x: Any) -> int:
+    assert isinstance(x, int) and not isinstance(x, bool)
+    return x
+
+
+def from_str(x: Any) -> str:
+    assert isinstance(x, str)
+    return x
+
+
+def to_class(c: Type[T], x: Any) -> dict:
+    assert isinstance(x, c)
+    return cast(Any, x).to_dict()
+
+
+class ApifoxModel:
+    """状态码: 1(提交成功), 22(排队中), 23(队列已满，请稍后尝试),24(prompt包含敏感词),other(错误)"""
+    code: int
+    description: str
+    result: str
+
+    def __init__(self, code: int, description: str, result: str) -> None:
+        self.code = code
+        self.description = description
+        self.result = result
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ApifoxModel':
+        assert isinstance(obj, dict)
+        code = from_int(obj.get("code"))
+        description = from_str(obj.get("description"))
+        result = from_str(obj.get("result"))
+        return ApifoxModel(code, description, result)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["code"] = from_int(self.code)
+        result["description"] = from_str(self.description)
+        result["result"] = from_str(self.result)
+        return result
+
+
+def apifox_model_from_dict(s: Any) -> ApifoxModel:
+    return ApifoxModel.from_dict(s)
+
+
+def apifox_model_to_dict(x: ApifoxModel) -> Any:
+    return to_class(ApifoxModel, x)
+###返回响应示例
+{
+    "code": 1,
+    "description": "string",
+    "result": "string"
+}
